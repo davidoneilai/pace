@@ -235,3 +235,45 @@ Resultado com 48 pares, térmica toda nominal:
 - **Trajetórias:** 28 de 48 idênticas.
 
 TEST 2 congelado em [PROTOCOL-TEST-mtp2.md](PROTOCOL-TEST-mtp2.md) e iniciado às 10:36.
+
+**Errata (2026-11-14).** Os passos de `results/runtime/decode1-requests.json`, usados para escolher o limiar e o
+vocabulário da MTP, são de tarefas **DEV** (124, 163, 169, 197), não do TEST. A ressalva de dependência do TEST em
+`PROTOCOL-mtp.md`, `PROTOCOL-TEST-mtp.md` e `PROTOCOL-TEST-mtp2.md` não procede; os protocolos congelados ficam como
+estão, e a correção vale a partir daqui.
+
+## TEST 2 (2026-11-14, [test-mtp2.md](test-mtp2.md), [decisão](test-mtp2-decision.json)): não passou
+
+64 pares; a retomada depois da queda do cabo está em `analysis/runtime/chains/test-mtp2-resume.sh`.
+
+- **Tempo:** −1,8 s por tarefa (−4,3%), IC95% [−4,5; +1,3] s.
+- **Acerto:** 16 → 14. A `multi_turn_base_12` foi perdida nas duas rodadas (a trajetória é determinística).
+- **O que funcionou:** o decode por token ficou 14% mais rápido (31,4 → 35,8 tok/s). Aceitação de 78,1%, contra 80,1%
+  no DEV 2.
+- **O que comeu o ganho:**
+  - as saídas divergem (só 30 de 64 trajetórias idênticas), e a condição com MTP gerou 8,5% mais tokens por tarefa;
+  - metade dos passos rodou em térmica "fair" (no DEV 2, tudo nominal).
+- **Desvio:** a `tw1/176` com MTP rodou com o prefixo frio, porque os prefixos do disco tinham sumido. Isso pesa
+  contra a MTP.
+- **Leitura:** a aceleração por token é real, mas, sem saída idêntica, a especulação muda a trajetória do agente. No
+  BFCL-MT isso custa tokens e, numa tarefa, o acerto. O próximo passo do método é a **verificação com saída
+  idêntica** (a numérica da verificação de 2 tokens igual à do decode de 1), antes de qualquer novo TEST.
+
+## Opção A, especulação exata (2026-11-15): encerrada
+
+1. **Diagnóstico** (`/v1/debug/exact`, [exact-margins.jsonl](../../results/runtime/exact-margins.jsonl), 21 passos DEV,
+   3.805 tokens):
+   - sobre o cache do decode comum, a passada de 2 tokens discorda em 26 tokens (0,68%);
+   - todas com margem ≤ 0,125 (o degrau dos logits);
+   - ε = 0,25 cobriria todas, refazendo 3,3% dos tokens.
+2. **Modo exato no iterador** (`mtp_exact` 0,25, [mtp-exact-ab.jsonl](../../results/runtime/mtp-exact-ab.jsonl)):
+   7/12 saídas idênticas e 1,11×, contra 9/12 e 1,17× sem ele. **Não recupera a identidade:** na geração real, o cache
+   é montado pelas passadas em lote, e a deriva acumula até trocar escolhas com margem maior.
+3. **Recorrência do GatedDeltaNet token a token na verificação** (cópia local do `mlx-swift-lm`,
+   [mtp-seq-ab.jsonl](../../results/runtime/mtp-seq-ab.jsonl)): 8/12 idênticas, 0,88×. A deriva vem também das
+   multiplicações em lote (atenção, MLP, projeção).
+
+**Conclusão:**
+- Saída idêntica exigiria kernels invariantes ao lote em todo o modelo, semanas de trabalho fora do escopo.
+- A especulação no celular fica como achado medido: decode ~1,15–1,2× por token, saída não idêntica e acerto que
+  precisa ser medido, sem garantia.
+- O projeto voltou à `mlx-swift-lm` oficial. A opção experimental foi removida; o `mtp_exact` ficou.

@@ -1,0 +1,22 @@
+{
+ "pairs": 64,
+ "ref": "dacs-persist-kv",
+ "cand": "dacs-persist-mtp-kv",
+ "ref_ok": 16,
+ "cand_ok": 14,
+ "lost": 2,
+ "won": 0,
+ "mcnemar_p": 0.5,
+ "ref_mean_s": 41.751174222677946,
+ "delta_mean_s": -1.7835072688758373,
+ "delta_ci95": [
+  -4.498202335089445,
+  1.3255165629088879
+ ],
+ "delta_pct": -4.271753554435581,
+ "ref_decode_s": 30.1915226560086,
+ "cand_decode_s": 28.76049868389964,
+ "time_pass": false,
+ "accuracy_pass": false,
+ "pass": false
+}
