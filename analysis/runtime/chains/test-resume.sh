@@ -1,5 +1,5 @@
 #!/bin/zsh
-cd /Users/macbookpro/VSCODE/residencia-tcc
+cd "$(dirname "$0")/../../.."  # raiz do repositório
 IDS=$(python3 -c "import json;print(','.join(json.load(open('results/bfcl-mt/slice.json'))['test']))")
 export BENCH_RUNS="tqA@qwen35:rt-base-kv+dacs-persist-kv,tqB@qwen35:dacs-persist-kv,tmA@minicpm5:nt-base-kv+nt-dacs-persist-kv,tmB@minicpm5:nt-dacs-persist-kv,tgA@gemma4:nt-base-kv+nt-dacs-persist-kv,tgB@gemma4:nt-dacs-persist-kv"
 P=.bfcl-venv/bin/python

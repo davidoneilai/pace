@@ -1,6 +1,6 @@
 #!/bin/zsh
 # DEV 2 da MTP (PROTOCOL-mtp2.md): aquecimento dos prefixos, depois 4 rodadas medidas.
-cd /Users/macbookpro/VSCODE/residencia-tcc
+cd "$(dirname "$0")/../../.."  # raiz do repositório
 export IPHONE_URL=${IPHONE_URL:-"http://127.0.0.1:18080"}
 export OPENAI_BASE_URL=${OPENAI_BASE_URL:-"$IPHONE_URL/v1"}
 IDS=$(python3 -c "import json;print(','.join(json.load(open('results/bfcl-mt/slice.json'))['dev']))")

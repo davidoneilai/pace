@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Noite de 2026-11-11 (pedido do usuário): espera o DEV da MTP, aplica o critério do PROTOCOL-mtp.md; se passar, roda
 # o TEST congelado (PROTOCOL-TEST-mtp.md) e o analisa; no fim reinicia o iPhone e suspende o Mac.
-cd /Users/macbookpro/VSCODE/residencia-tcc
+cd "$(dirname "$0")/../../.."  # raiz do repositório
 export DEVELOPER_DIR=/Applications/Xcode_27.app/Contents/Developer _ZO_DOCTOR=0
 P=.bfcl-venv/bin/python; A=analysis/bfcl_mt/analyze_dac.py; D=analysis/runtime/mtp_decide.py
 until grep -q "ALL DONE" results/runtime/mtp-dev-chain.log || ! pgrep -f "chains/mtp.sh" >/dev/null; do sleep 60; done

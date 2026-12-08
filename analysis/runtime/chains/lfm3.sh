@@ -1,6 +1,6 @@
 #!/bin/zsh
 # LFM3 no build novo (PROTOCOL-lfm3.md): escolhe a estratégia no DEV, roda a pilha fria/quente e o Qwen3.5 de referência.
-cd /Users/macbookpro/VSCODE/residencia-tcc
+cd "$(dirname "$0")/../../.."  # raiz do repositório
 # Pelo cabo USB, via repasse local: o nome mDNS resolveu para IPv6 sem rota em 2026-11-10 e o cliente do BFCL
 # (`httpcore2`) não aceita endereço com zona. Antes: `python3 analysis/runtime/iphone_proxy.py "fe80::…%en9" 8080 18080`.
 export IPHONE_URL=${IPHONE_URL:-"http://127.0.0.1:18080"}

@@ -1,5 +1,5 @@
 #!/bin/zsh
-cd /Users/macbookpro/VSCODE/residencia-tcc
+cd "$(dirname "$0")/../../.."  # raiz do repositório
 IDS=$(python3 -c "import json;print(','.join(json.load(open('results/bfcl-mt/slice.json'))['dev']))")
 export BENCH_RUNS="lfA@lfm25:rt-base-kv+dacs-persist-kv,lfB@lfm25:dacs-persist-kv,gmA@gemma4:nt-base-kv+nt-dacs-persist-kv,gmB@gemma4:nt-dacs-persist-kv,qpA@qwen35:rt-base-kv+dacs-persist-kv,qpB@qwen35:dacs-persist-kv"
 echo "$(date +%T) apagando prefixos em disco"

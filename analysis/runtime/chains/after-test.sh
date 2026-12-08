@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Depois do TEST: análise no Mac, reinicia o iPhone, suspende o Mac (pedido do usuário em 2026-11-10).
-cd /Users/macbookpro/VSCODE/residencia-tcc
+cd "$(dirname "$0")/../../.."  # raiz do repositório
 export DEVELOPER_DIR=/Applications/Xcode_27.app/Contents/Developer _ZO_DOCTOR=0
 until grep -q "ALL DONE" results/runtime/logs/test.log.txt || ! pgrep -f test-resume.sh >/dev/null; do sleep 60; done
 echo "$(date '+%F %T') TEST terminou"

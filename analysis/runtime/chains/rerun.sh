@@ -1,5 +1,5 @@
 #!/bin/zsh
-cd /Users/macbookpro/VSCODE/residencia-tcc
+cd "$(dirname "$0")/../../.."  # raiz do repositório
 echo "$(date +%T) priming"
 .bfcl-venv/bin/python - <<'PY'
 import json, sys

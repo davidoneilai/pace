@@ -42,3 +42,6 @@ results/runtime/logs/
 
 # Snapshot da sessão do iPhone puxado durante a execução
 analysis/slm_bfcl/session-current.json
+
+# Smokes do runtime (o mtp-pipe-smoke já estava acima)
+results/runtime/*smoke*.jsonl
