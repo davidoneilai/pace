@@ -93,6 +93,23 @@ final class InferenceServer {
             } catch {
                 return Self.error(400, error.localizedDescription)
             }
+        case ("POST", "/v1/debug/exact"):
+            // Diagnóstico da especulação exata (`MLXPhoneBackend.benchExact`): corpo igual ao do chat.
+            #if MLX_LM_MAIN
+            do {
+                let parsed = try ServeRequest(request.body)
+                _ = try await mlx.prepare(parsed.agent) { _ in }
+                let row = try await mlx.benchExact(parsed.lines, tools: parsed.tools, limit: parsed.maxTokens ?? 256,
+                                                   thinking: parsed.strategy == .direct)
+                return (200, try! JSONSerialization.data(withJSONObject: ["result": row, "thermal": DeviceMetrics.thermal]))
+            } catch let error as ServeError {
+                return Self.error(400, error.message)
+            } catch {
+                return Self.error(500, error.localizedDescription)
+            }
+            #else
+            return Self.error(404, "/v1/debug/exact só no build MLX_LM_MAIN")
+            #endif
         case ("POST", "/v1/debug/mtp"):
             // Diagnóstico da cabeça MTP (`MLXPhoneBackend.benchMTP`): corpo igual ao do chat, só no build `MLX_LM_MAIN`.
             #if MLX_LM_MAIN
@@ -163,7 +180,7 @@ final class InferenceServer {
         }
         var device: [String: Any] = [
             "model": parsed.agent.hubID,
-            "adapter": parsed.agent.sft.map { "\($0.adapterID)@\($0.adapterRevision)" } ?? "",
+            "adapter": parsed.agent.sft.map { "\($0.weights ? "" : "template:")\($0.adapterID)@\($0.adapterRevision)" } ?? "",
             "strategy": parsed.strategy.rawValue,
             "prefix_cache": parsed.prefix,
             "cache_mode": parsed.turns ? "kv" : parsed.prefix ? "prefix" : "off",
@@ -176,6 +193,7 @@ final class InferenceServer {
             "mtp_context": parsed.guards.mtpContext ?? 0,
             "mtp_top": parsed.guards.mtpTop ?? 0,
             "mtp_gate": parsed.guards.mtpGate ?? 0,
+            "mtp_exact": parsed.guards.mtpExact ?? 0,
             "thermal_before": thermalBefore,
             "thermal_after": DeviceMetrics.thermal,
             "reused_prompt_tokens": mlx.serveReusedTokens,
@@ -365,6 +383,7 @@ struct ServeRequest {
         if case .int(let context) = root["mtp_context"], context > 0 { guards.mtpContext = context }
         if case .int(let top) = root["mtp_top"], top > 0 { guards.mtpTop = top }
         if case .double(let gate) = root["mtp_gate"] { guards.mtpGate = gate }
+        if case .double(let margin) = root["mtp_exact"] { guards.mtpExact = margin }
         lines = Self.compact(try messages.map(Self.line))
         if case .array(let tools) = root["tools"] {
             self.tools = tools.compactMap { Self.sendable($0) as? ToolSpec }

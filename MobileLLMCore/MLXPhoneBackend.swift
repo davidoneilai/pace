@@ -126,7 +126,7 @@ final class MLXPhoneBackend {
         container = try await LLMModelFactory.shared.loadContainer(
             from: downloader, using: #huggingFaceTokenizerLoader(), configuration: config,
             progressHandler: { report in progress?(report.fractionCompleted) })
-        if let sft = agent.sft, let base = container {
+        if let sft = agent.sft, sft.weights, let base = container {
             status("Aplicando LoRA \(sft.adapterID).")
             do { _ = try await sft.apply(to: base, downloader) } catch { container = nil; throw error }
         }
@@ -163,6 +163,94 @@ final class MLXPhoneBackend {
         }
         return rows.value
     }
+
+    #if MLX_LM_MAIN
+    /// Diagnóstico da opção A (especulação exata): ao longo de uma trajetória greedy de decode comum (1 token por
+    /// passada), cada passo também passa `[y_t, y_{t+1}]` em lote (2 tokens, como a verificação da especulação) e
+    /// depois desfaz (atenção apara, `MambaCache` volta aos slots guardados). Compara o argmax da passada em lote com o
+    /// do decode comum nas duas posições e devolve a margem top-1 − top-2 (logits) de cada passo e de cada discordância.
+    func benchExact(_ lines: [ChatLine], tools: [ToolSpec], limit: Int, thinking: Bool) async throws -> [String: Any] {
+        guard let container else { throw BenchError.failed("Modelo MLX não carregado.") }
+        let input = try await container.prepare(input: UserInput(
+            chat: Self.chat(lines), tools: tools, additionalContext: thinkingContext(thinking)))
+        let raw = UncheckedBox(value: input)
+        let result: UncheckedBox<[String: Any]> = try await container.perform { (ctx: ModelContext) in
+            let prompt = raw.value.text.tokens.reshaped(-1).asArray(Int32.self)
+            let stop = Set(["<|im_end|>", "<|endoftext|>"].compactMap { ctx.tokenizer.convertTokenToId($0) })
+            // Prefill sem o último token do prompt; ele passa sozinho para dar os logits do 1º token gerado.
+            let cache = try ctx.model.makeCache(parameters: nil)
+            if case .tokens(let rest) = try ctx.model.legacyPrepare(
+                LMInput(tokens: MLXArray(Array(prompt.dropLast()))), cache: cache, windowSize: 512) {
+                _ = ctx.model(LMInput.Text(tokens: rest.tokens[.newAxis, 0...]), cache: cache, state: nil)
+            }
+            eval(cache.flatMap { $0.state })
+            func step(_ tokens: [Int32]) -> MLXArray {
+                ctx.model(LMInput.Text(tokens: MLXArray(tokens)[.newAxis]), cache: cache, state: nil)
+                    .logits[0].asType(.float32)
+            }
+            /// (argmax, margem top-1 − top-2) de cada linha de `logits` [T, V].
+            func top(_ logits: MLXArray) -> [(Int, Float)] {
+                let best = MLX.argMax(logits, axis: -1)
+                let first = logits.max(axis: -1)
+                let ids = MLXArray(0 ..< Int32(logits.dim(-1)))[.newAxis]
+                let second = which(ids .== best[0..., .newAxis], MLXArray(-Float.infinity), logits).max(axis: -1)
+                let margin = first - second
+                eval(best, margin)
+                return zip(best.asArray(Int.self), margin.asArray(Float.self)).map { ($0, $1) }
+            }
+            let seqLogits = step([prompt.last!])
+            var (y, ySeqMargin) = top(seqLogits)[0]
+            var tokens = [Int32]()
+            var margins = [Float]()
+            var flips = [[String: Any]]()
+            var pendingBatch: (Int, Float)?  // previsão da posição 1 da passada em lote anterior
+            var replayMismatches = 0  // o decode comum refeito depois de desfazer o lote deu outro token (deve ser 0)
+            for t in 0 ..< limit {
+                tokens.append(Int32(y))
+                margins.append(ySeqMargin)
+                if stop.contains(y) { break }
+                // Próximo token pelo decode comum (o que a referência faz).
+                let mamba = cache.enumerated().compactMap { i, c -> (Int, MLXArray?, MLXArray?, Int)? in
+                    (c as? MambaCache).map { (i, $0[0], $0[1], $0.offset) }
+                }
+                let next = top(step([Int32(y)]))[0]
+                // Posição 1 do lote anterior ([y_{t-1}, y_t]) previu y_{t+1}: compara com o decode comum.
+                if let (batchPick, batchMargin) = pendingBatch, batchPick != next.0 {
+                    flips.append(["t": t + 1, "position": 1, "seq_margin": next.1, "batch_margin": batchMargin])
+                }
+                // Mesmo passo em lote: [y, próximo]; depois desfaz para seguir o decode comum.
+                for entry in cache where !(entry is MambaCache) { _ = entry.trim(1) }
+                for (i, conv, ssm, offset) in mamba {
+                    let m = cache[i] as! MambaCache
+                    m[0] = conv; m[1] = ssm; m.offset = offset
+                }
+                let batch = top(step([Int32(y), Int32(next.0)]))
+                if batch[0].0 != next.0 {
+                    flips.append(["t": t + 1, "position": 0, "seq_margin": next.1, "batch_margin": batch[0].1])
+                }
+                pendingBatch = batch[1]
+                // Desfaz o lote e repõe o decode comum de y (1 token), para a trajetória seguir a referência.
+                for entry in cache where !(entry is MambaCache) { _ = entry.trim(2) }
+                for (i, conv, ssm, offset) in mamba {
+                    let m = cache[i] as! MambaCache
+                    m[0] = conv; m[1] = ssm; m.offset = offset
+                }
+                (y, ySeqMargin) = top(step([Int32(y)]))[0]
+                if y != next.0 { replayMismatches += 1 }
+            }
+            let sorted = margins.sorted()
+            func quantile(_ q: Double) -> Float { sorted.isEmpty ? 0 : sorted[Int(Double(sorted.count - 1) * q)] }
+            return UncheckedBox(value: [
+                "prompt_tokens": prompt.count, "steps": tokens.count, "flips": flips,
+                "replay_mismatches": replayMismatches,
+                "margin_quantiles": ["p01": quantile(0.01), "p05": quantile(0.05), "p10": quantile(0.1),
+                                     "p50": quantile(0.5)],
+                "margins": margins,
+            ])
+        }
+        return result.value
+    }
+    #endif
 
     #if MLX_LM_MAIN
     /// Diagnóstico da cabeça MTP própria (`MTPHead`) no aparelho, sem especular: o alvo gera em greedy e, a cada passo,
@@ -1260,7 +1348,7 @@ final class MLXPhoneBackend {
                 let iterator = try MTPPipelineIterator(
                     input: raw.value, model: context.model, cache: kv, maxTokens: limit, head: pipeline.value.0,
                     vocab: pipeline.value.1, seed: seed, mtpContext: guards.mtpContext ?? 256,
-                    gate: Float(guards.mtpGate ?? 0), force: forcing,
+                    gate: Float(guards.mtpGate ?? 0), exact: Float(guards.mtpExact ?? 0), force: forcing,
                     report: pipeReport)
                 return generateTask(
                     promptTokenCount: raw.value.text.tokens.size, modelConfiguration: context.configuration,
@@ -1732,8 +1820,12 @@ final class MLXPhoneBackend {
             return config
         case .apple:
             preconditionFailure("Apple não carrega pelo MLX.")
-        case .qwen35SFT, .minicpm5SFT, .xlam2SFT:
+        case .qwen35SFT, .minicpm5SFT, .xlam2SFT, .xlam2QSFT, .qwen35Distill, .minicpm5Distill, .gemma4Distill,
+             .lfm3Distill, .minicpm5Template, .gemma4Template, .lfm3Template, .qwen35DistillB, .minicpm5DistillB,
+             .gemma4DistillB, .lfm3DistillB, .lfm3DistillThink, .lfm3TemplateThink:
             preconditionFailure("SFT carrega por SFTAdapter.configuration (o template vem do adaptador).")
+        case .xlam2:
+            return SFTAdapter.localConfiguration(SFTAdapter.xlam2Base, toolCallFormat: .json)!
         case .minicpm5, .lfm25, .gemma4, .qwen35, .lfm3:
             // MiniCPM5 declara `llama` e o infer cairia em llama3; o formato nativo
             // `<function name=…><param …>` não tem parser no pacote e é lido do texto no Mac.

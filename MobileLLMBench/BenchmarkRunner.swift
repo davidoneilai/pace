@@ -259,7 +259,10 @@ final class BenchmarkRunner {
                 mlx.unload()
                 try await AppleFoundationBackend.run(
                     prompt: prompt, strategy: effectiveStrategy, mode: prepared.mode, fixtures: prepared.fixtures, result: &result)
-            case .qwen, .gemma, .minicpm5, .lfm25, .gemma4, .qwen35, .lfm3, .qwen35SFT, .minicpm5SFT, .xlam2SFT:
+            case .qwen, .gemma, .minicpm5, .lfm25, .gemma4, .qwen35, .lfm3, .qwen35SFT, .minicpm5SFT, .xlam2SFT, .xlam2, .xlam2QSFT,
+                 .qwen35Distill, .minicpm5Distill, .gemma4Distill, .lfm3Distill, .minicpm5Template, .gemma4Template,
+                 .lfm3Template, .qwen35DistillB, .minicpm5DistillB, .gemma4DistillB, .lfm3DistillB,
+                 .lfm3DistillThink, .lfm3TemplateThink:
                 if dataset == ASTDataset.id {
                     guard let ast = ASTDataset.task(experiment) else {
                         throw BenchError.failed("Tarefa \(experiment) ausente do BFCL AST.")

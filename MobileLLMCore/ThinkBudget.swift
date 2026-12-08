@@ -23,6 +23,8 @@ struct ServeGuards: Sendable {
     var mtpTop: Int?
     /// Confiança mínima da MTP para enfileirar a rodada seguinte sem ler a atual (0 = sempre).
     var mtpGate: Double?
+    /// Modo exato da especulação: margem mínima (logits) para aceitar um token da passada em lote (0 = desligado).
+    var mtpExact: Double?
 }
 
 /// Decomposição de um `chatTurn`: onde foi o tempo e de onde veio o KV.

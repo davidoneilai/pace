@@ -6,21 +6,62 @@ enum Agent: String, Codable, CaseIterable, Identifiable {
     case minicpm5, lfm25, gemma4, qwen35
     /// LoRA de SFT agêntico (PEFT) sobre a base MLX 4 bits; fora de `allCases` e `slms`. Ver `SFTAdapter`.
     case qwen35SFT = "qwen35_sft", minicpm5SFT = "minicpm5_sft", xlam2SFT = "xlam2_sft"
+    /// xLAM-2-3B base (sem adaptador) e com o QLoRA: só para a comparação QLoRA × LoRA; base local (`SFTAdapter.localBase`).
+    case xlam2, xlam2QSFT = "xlam2_qsft"
     /// LFM3-1.7B (LiquidAI, 2026-10-27). A arquitetura `lfm3` só existe no `mlx-swift-lm` depois do 3.32.3: roda no
     /// build `~/VSCODE/MobileLLMBench-lfm3`; no build 3.31.4 o carregamento falha. Fora de `slms` (matriz antiga).
     case lfm3
+    /// Destilação multi-turno (`SFTAdapter.*Distill`) e as linhas de base com o mesmo template do adaptador (`_tpl`).
+    /// O Qwen3.5 não tem `_tpl`: o template do adaptador é o da base MLX, byte a byte.
+    case qwen35Distill = "qwen35_dist", minicpm5Distill = "minicpm5_dist", gemma4Distill = "gemma4_dist",
+         lfm3Distill = "lfm3_dist"
+    case minicpm5Template = "minicpm5_tpl", gemma4Template = "gemma4_tpl", lfm3Template = "lfm3_tpl"
+    case qwen35DistillB = "qwen35_distb", minicpm5DistillB = "minicpm5_distb", gemma4DistillB = "gemma4_distb",
+         lfm3DistillB = "lfm3_distb"
+    /// LFM3 destilado com raciocínio; `lfm3_tplt` é a base com o mesmo template, no modo com raciocínio.
+    case lfm3DistillThink = "lfm3_distt", lfm3TemplateThink = "lfm3_tplt"
 
     static let allCases: [Agent] = [.apple, .qwen, .gemma]
     static let slms: [Agent] = [.minicpm5, .lfm25, .gemma4, .qwen35]
-    static let sftModels: [Agent] = [.qwen35SFT, .minicpm5SFT, .xlam2SFT]
+    static let sftModels: [Agent] = [.qwen35SFT, .minicpm5SFT, .xlam2SFT, .xlam2, .xlam2QSFT]
+    static let distillModels: [Agent] = [.qwen35Distill, .minicpm5Distill, .gemma4Distill, .lfm3Distill,
+                                         .minicpm5Template, .gemma4Template, .lfm3Template,
+                                         .qwen35DistillB, .minicpm5DistillB, .gemma4DistillB, .lfm3DistillB,
+                                         .lfm3DistillThink, .lfm3TemplateThink]
     /// SLMs do estudo e as variantes SFT: mesmas estratégias, mesmo servidor.
-    static let studyModels: [Agent] = slms + [.lfm3] + sftModels
+    static let studyModels: [Agent] = slms + [.lfm3] + sftModels + distillModels
+
+    /// Modelo de origem das variantes com adaptador ou template trocado (formato, raciocínio e EOS são os dele).
+    var family: Agent {
+        switch self {
+        case .qwen35SFT, .qwen35Distill, .qwen35DistillB: .qwen35
+        case .minicpm5SFT, .minicpm5Distill, .minicpm5Template, .minicpm5DistillB: .minicpm5
+        case .gemma4Distill, .gemma4Template, .gemma4DistillB: .gemma4
+        case .lfm3Distill, .lfm3Template, .lfm3DistillB, .lfm3DistillThink, .lfm3TemplateThink: .lfm3
+        case .xlam2SFT, .xlam2QSFT: .xlam2
+        default: self
+        }
+    }
 
     var sft: SFTAdapter? {
         switch self {
         case .qwen35SFT: .qwen35
         case .minicpm5SFT: .minicpm5
         case .xlam2SFT: .xlam2
+        case .xlam2QSFT: .xlam2QLoRA
+        case .qwen35Distill: .qwen35Distill
+        case .minicpm5Distill: .minicpm5Distill
+        case .gemma4Distill: .gemma4Distill
+        case .lfm3Distill: .lfm3Distill
+        case .minicpm5Template: SFTAdapter.minicpm5Distill.templateOnly
+        case .gemma4Template: SFTAdapter.gemma4Distill.templateOnly
+        case .lfm3Template: SFTAdapter.lfm3Distill.templateOnly
+        case .qwen35DistillB: .qwen35DistillB
+        case .minicpm5DistillB: .minicpm5DistillB
+        case .gemma4DistillB: .gemma4DistillB
+        case .lfm3DistillB: .lfm3DistillB
+        case .lfm3DistillThink: .lfm3DistillThink
+        case .lfm3TemplateThink: SFTAdapter.lfm3DistillThink.templateOnly
         default: nil
         }
     }
@@ -40,12 +81,28 @@ enum Agent: String, Codable, CaseIterable, Identifiable {
         case .qwen35SFT: "Qwen3.5-2B SFT"
         case .minicpm5SFT: "MiniCPM5-2B SFT"
         case .xlam2SFT: "xLAM-2-3B SFT"
+        case .xlam2: "xLAM-2-3B"
+        case .xlam2QSFT: "xLAM-2-3B QLoRA"
+        case .qwen35Distill: "Qwen3.5-2B destilado"
+        case .minicpm5Distill: "MiniCPM5-2B destilado"
+        case .gemma4Distill: "Gemma 4 E2B destilado"
+        case .lfm3Distill: "LFM3-1.7B destilado"
+        case .minicpm5Template: "MiniCPM5-2B (template bf16)"
+        case .gemma4Template: "Gemma 4 E2B (template bf16)"
+        case .lfm3Template: "LFM3-1.7B (template bf16)"
+        case .qwen35DistillB: "Qwen3.5-2B destilado B"
+        case .minicpm5DistillB: "MiniCPM5-2B destilado B"
+        case .gemma4DistillB: "Gemma 4 E2B destilado B"
+        case .lfm3DistillB: "LFM3-1.7B destilado B"
+        case .lfm3DistillThink: "LFM3-1.7B destilado (raciocínio)"
+        case .lfm3TemplateThink: "LFM3-1.7B (template bf16, raciocínio)"
         }
     }
 
     var backend: String { self == .apple ? "apple_foundation_models" : "mlx" }
 
     var model: String {
+        if let sft, !sft.weights { return "\(hubID)@\(revision)+template:\(sft.adapterID)@\(sft.adapterRevision)" }
         if let sft { return "\(hubID)@\(revision)+\(sft.adapterID)@\(sft.adapterRevision)" }
         return switch self {
         case .apple: "SystemLanguageModel.default"
@@ -63,6 +120,7 @@ enum Agent: String, Codable, CaseIterable, Identifiable {
         case .gemma4: "mlx-community/gemma-4-e2b-it-4bit"
         case .qwen35: "mlx-community/Qwen3.5-2B-4bit"
         case .lfm3: "LiquidAI/LFM3-1.7B-MLX-4bit"
+        case .xlam2: SFTAdapter.xlam2Base
         default: model
         }
     }
@@ -76,19 +134,20 @@ enum Agent: String, Codable, CaseIterable, Identifiable {
         case .gemma4: "238767527555cb75a05732a84dff5d6ba0dd6809"
         case .qwen35: "674aaa7240b91e8012fcad5d791b7dfe5ba90207"
         case .lfm3: "91f34088d6946482cbcae11b85d4657093618c34"  // verificado em 2026-11-10
+        case .xlam2: SFTAdapter.xlam2.baseRevision
         default: "main"
         }
     }
 
     /// Template aceita `enable_thinking` (on/off). LFM2.5 abre `<think>` sempre.
     var thinkingSwitch: Bool {
-        self == .minicpm5 || self == .gemma4 || self == .qwen35 || self == .qwen35SFT || self == .minicpm5SFT || self == .lfm3
+        [.minicpm5, .gemma4, .qwen35, .lfm3].contains(family)
     }
 
     /// Marcador que fecha o raciocínio nativo; necessário para budget forcing (s1).
     var thinkClose: String? {
-        switch self {
-        case .minicpm5, .lfm25, .qwen35, .qwen35SFT, .minicpm5SFT, .lfm3: "</think>"
+        switch family {
+        case .minicpm5, .lfm25, .qwen35, .lfm3: "</think>"
         case .gemma4: "<channel|>"
         default: nil
         }

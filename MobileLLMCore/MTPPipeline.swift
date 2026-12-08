@@ -13,6 +13,8 @@ final class MTPReport: @unchecked Sendable {
     var wasted = 0
     /// Rejeições sem o checkpoint do estado recorrente: o trecho volta inteiro e passa de novo pelo modelo.
     var replays = 0
+    /// Modo exato: tokens cuja margem na passada em lote ficou abaixo de `exact` e foram refeitos com 1 token.
+    var exactFallbacks = 0
     /// Rodadas em que a seguinte não entrou na fila: confiança do rascunho abaixo de `gate`.
     var synced = 0
     /// Rascunhos propostos e aceitos por decil da confiança da MTP (calibração do `gate`).
@@ -27,7 +29,7 @@ final class MTPReport: @unchecked Sendable {
 
     var json: [String: Any] {
         ["mtp_rounds": rounds, "mtp_proposed": proposed, "mtp_accepted": accepted, "mtp_wasted_rounds": wasted,
-         "mtp_replays": replays, "mtp_synced": synced, "mtp_proposed_by_conf": proposedByConfidence,
+         "mtp_replays": replays, "mtp_exact_fallbacks": exactFallbacks, "mtp_synced": synced, "mtp_proposed_by_conf": proposedByConfidence,
          "mtp_accepted_by_conf": acceptedByConfidence, "mtp_prefill_ms": prefillMs, "mtp_wait_ms": waitMs, "mtp_context": context,
          "mtp_subset": subset]
     }
@@ -126,6 +128,11 @@ struct MTPPipelineIterator: TokenIteratorProtocol {
     /// confiança da MTP no rascunho atual for ≥ `gate`. Na fila, uma rejeição desperdiça a rodada seguinte (custo r);
     /// sem fila, a GPU espera a CPU montar o grafo (custo b). Vale enfileirar se P(aceite) > 1 − b/r.
     let gate: Float
+    /// Modo exato (opção A do PLAN-sota.md): margem top-1 − top-2 mínima (logits) para aceitar um token decidido pela
+    /// passada em lote de 2. Abaixo dela é um quase-empate em que a numérica do lote pode trocar o argmax do decode
+    /// comum: o token é refeito numa passada de 1 token. 0 = desligado.
+    let exact: Float
+    private let vocabIDs: MLXArray?
     private var pending = [Int]()
     private var current: Round?
     private var ahead: Round?
@@ -138,6 +145,8 @@ struct MTPPipelineIterator: TokenIteratorProtocol {
         /// Quantos de `tokens` já saíram (rejeição sem checkpoint passa de novo os tokens emitidos).
         let skip: Int
         let draft: MLXArray?
+        /// Margem top-1 − top-2 dos logits do alvo em cada posição (só no modo exato e com rascunho).
+        let margins: MLXArray?
         /// Confiança da MTP em `draft` (calculada na rodada anterior, que já foi lida).
         let confidence: MLXArray?
         let mtpFed: Int
@@ -159,10 +168,12 @@ struct MTPPipelineIterator: TokenIteratorProtocol {
 
     init(
         input: LMInput, model: any LanguageModel, cache: [any KVCache], maxTokens: Int, head: MTPHead,
-        vocab: TiedVocabulary, seed: [Int32]?, mtpContext: Int, gate: Float,
+        vocab: TiedVocabulary, seed: [Int32]?, mtpContext: Int, gate: Float, exact: Float = 0,
         force: (budget: Int, close: Int, closing: [Int])?, report: MTPReport
     ) throws {
         self.gate = gate
+        self.exact = exact
+        vocabIDs = exact > 0 ? MLXArray(0 ..< Int32(vocab.weight.dim(0)))[.newAxis] : nil
         self.model = model
         self.cache = cache
         self.maxTokens = maxTokens
@@ -238,6 +249,12 @@ struct MTPPipelineIterator: TokenIteratorProtocol {
         let out = model(LMInput.Text(tokens: input[.newAxis]), cache: cache, state: flags)
         let hidden = out.state?[mtpLastHiddenStatesKey] ?? MLXArray.zeros([1, input.dim(0), head.fc.weight.dim(0)])
         let picks = MLX.argMax(out.logits[0], axis: -1).asType(.int32)
+        var margins: MLXArray?
+        if draft != nil, let vocabIDs {
+            let logits = out.logits[0].asType(.float32)
+            let second = which(vocabIDs .== picks[0..., .newAxis], MLXArray(-Float.infinity), logits).max(axis: -1)
+            margins = logits.max(axis: -1) - second
+        }
         let stepsMamba = before.first.map { (cache[$0.0] as! MambaCache).offset != $0.3 } ?? false
         // O checkpoint fica num campo privado do `MambaCache` e a próxima passada o sobrescreve: lido já.
         let mid = draft == nil ? [] : cache.enumerated().compactMap { i, entry -> (Int, MLXArray, MLXArray)? in
@@ -272,6 +289,7 @@ struct MTPPipelineIterator: TokenIteratorProtocol {
             nextConfidence = which(accepted, sure[1 ..< 2], sure[0 ..< 1])
             outHidden = which(accepted, hidden[0..., c ..< (c + 1), 0...], hidden[0..., (c - 1) ..< c, 0...])
             asyncEval(nextToken, nextDraft, nextConfidence, outHidden, accepted)
+            if let margins { asyncEval(margins) }
         } else {
             nextToken = picks[(c - 1) ..< c]
             (nextDraft, nextConfidence) = vocab.draft(mtp[0..., (length - 1)..., 0...], subset: subset)
@@ -280,7 +298,8 @@ struct MTPPipelineIterator: TokenIteratorProtocol {
         }
         report.rounds += 1
         return Round(
-            tokens: tokens, count: c, skip: skip, draft: draft, confidence: confidence, mtpFed: length, redo: redo,
+            tokens: tokens, count: c, skip: skip, draft: draft, margins: margins, confidence: confidence, mtpFed: length,
+            redo: redo,
             accepted: accepted, nextToken: nextToken, nextDraft: nextDraft, nextConfidence: nextConfidence,
             outHidden: outHidden, prevHidden: prevHidden,
             before: before, mid: mid, stepsMamba: stepsMamba)
@@ -308,14 +327,17 @@ struct MTPPipelineIterator: TokenIteratorProtocol {
         if !pending.isEmpty { return emit(pending.removeFirst()) }
         guard current != nil else { return nil }
         if let force, !closed, tokenCount >= force.budget { forceClose(force.closing) }
-        if ahead == nil, let current {
-            if gate <= 0 || (current.confidence?.item(Float.self) ?? 1) >= gate {
-                ahead = buildSuccessor(current)
-            } else {
-                report.synced += 1
+        // No modo exato uma rodada pode não emitir nada (refeita com 1 token): resolve até sair um token.
+        while pending.isEmpty, let current {
+            if ahead == nil {
+                if gate <= 0 || (current.confidence?.item(Float.self) ?? 1) >= gate {
+                    ahead = buildSuccessor(current)
+                } else {
+                    report.synced += 1
+                }
             }
+            resolve()
         }
-        resolve()
         return pending.isEmpty ? nil : emit(pending.removeFirst())
     }
 
@@ -337,6 +359,33 @@ struct MTPPipelineIterator: TokenIteratorProtocol {
         }
         report.waitMs += (Date.timeIntervalSinceReferenceDate - started) * 1000
         pending = out
+        if exact > 0, let margins = round.margins?.asArray(Float.self), round.mid.count == round.before.count {
+            let c = round.count
+            if margins[c - 1] < exact {
+                // Quase-empate no token depois dos decididos: desfaz a rodada e passa os decididos sozinhos.
+                report.exactFallbacks += 1
+                if ahead != nil { report.wasted += 1 }
+                rewind(round, ahead)
+                ahead = nil
+                pending = []
+                current = build(
+                    tokens: round.tokens, count: c, skip: round.skip, draft: nil, confidence: nil,
+                    prevHidden: round.prevHidden, redo: false)
+                return
+            }
+            if ok, margins[c] < exact, let draft = round.draft {
+                // Rascunho aceito, mas o token seguinte é quase-empate: d sai na passada de 1 token.
+                report.exactFallbacks += 1
+                let wasted = ahead
+                ahead = nil
+                if wasted != nil { report.wasted += 1 }
+                undoDraft(round, wasted)
+                pending = Array(pending.dropLast())
+                current = build(tokens: draft, count: 1, draft: nil, confidence: nil, prevHidden: round.outHidden,
+                                redo: false)
+                return
+            }
+        }
         if ok {
             current = ahead ?? buildSuccessor(round)
             ahead = nil
@@ -347,15 +396,7 @@ struct MTPPipelineIterator: TokenIteratorProtocol {
         if wasted != nil { report.wasted += 1 }
         let exact = round.mid.count == round.before.count
         if exact {
-            // Atenção: d e a rodada descartada; recorrente: estado depois dos tokens decididos; MTP: idem.
-            for entry in cache where !(entry is MambaCache) { _ = entry.trim(1 + (wasted?.fed ?? 0)) }
-            for (i, conv, recurrent) in round.mid {
-                let mamba = cache[i] as! MambaCache
-                mamba[0] = conv
-                mamba[1] = recurrent
-            }
-            for (i, _, _, offset) in round.before { (cache[i] as! MambaCache).offset = offset + (round.stepsMamba ? round.count : 0) }
-            _ = mtpCache.trim(1 + (wasted?.mtpFed ?? 0))
+            undoDraft(round, wasted)
             current = buildSuccessor(round)
         } else {
             // Sem checkpoint: tudo volta ao começo da rodada e os tokens decididos passam de novo, com o novo.
@@ -365,6 +406,21 @@ struct MTPPipelineIterator: TokenIteratorProtocol {
                 tokens: concatenated([round.tokens, round.nextToken]), count: round.count + 1, skip: round.count,
                 draft: round.nextDraft, confidence: round.nextConfidence, prevHidden: round.prevHidden, redo: false)
         }
+    }
+
+    /// Desfaz só o rascunho de `round` (e a rodada seguinte, se já estava na fila): atenção apara, recorrente volta ao
+    /// checkpoint depois dos tokens decididos, a MTP apara a última posição.
+    private mutating func undoDraft(_ round: Round, _ wasted: Round?) {
+        for entry in cache where !(entry is MambaCache) { _ = entry.trim(1 + (wasted?.fed ?? 0)) }
+        for (i, conv, recurrent) in round.mid {
+            let mamba = cache[i] as! MambaCache
+            mamba[0] = conv
+            mamba[1] = recurrent
+        }
+        for (i, _, _, offset) in round.before {
+            (cache[i] as! MambaCache).offset = offset + (round.stepsMamba ? round.count : 0)
+        }
+        _ = mtpCache.trim(1 + (wasted?.mtpFed ?? 0))
     }
 
     /// Volta alvo e MTP ao estado de antes de `round` (a MTP, até depois da posição refeita, se houve).
