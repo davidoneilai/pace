@@ -131,6 +131,9 @@ Tabelas: [lfm3-dev.md](lfm3-dev.md), [lfm3-qwen-newbuild.md](lfm3-qwen-newbuild.
 | Pilha em 4 SLMs (DEV) | Vale em outros modelos? | −22% a −44%, IC < 0 nos 4 | [models-*.md](.) |
 | **TEST (32 tarefas)** | **Confirma em tarefas novas?** | **−31% a −63%, critério cumprido nos 3** | [test-*.md](.) |
 | LFM3 (DEV, build novo) | Um SLM mais novo acerta mais? A pilha vale nele? | 6/12 contra 4/12 do Qwen3.5 no mesmo build; pilha −32% quente | [lfm3-dev.md](lfm3-dev.md) |
+| Especulação MTP, DEV 2 (48 pares) | A cabeça MTP do Qwen3.5, somada à pilha, acelera? | −13,1%, IC95% [−8,4; −4,0] s, acerto 16 = 16 | [mtp-dev2.md](mtp-dev2.md), [PLAN-sota.md](PLAN-sota.md) |
+| Especulação MTP, TEST 2 (64 pares) | Confirma em tarefas novas? | **Não:** −4,3%, IC [−4,5; +1,3] s, acerto 16 → 14 | [test-mtp2.md](test-mtp2.md) |
+| QLoRA × LoRA (xLAM-2-3B, DEV) | Treinar sobre a base quantizada ajuda no aparelho? | LoRA 6/12, base 4/12, QLoRA 3/12; p = 0,25 | [qlora-xlam2.md](qlora-xlam2.md) |
 
 ## O que não funcionou (e entra no TCC como resultado negativo)
 
@@ -139,6 +142,8 @@ Tabelas: [lfm3-dev.md](lfm3-dev.md), [lfm3-qwen-newbuild.md](lfm3-qwen-newbuild.
 | PACA: orçamento de raciocínio pelo progresso da tarefa | não promissora | igual a um orçamento fixo de 256 no tempo; perdeu a tarefa 163 | [dac/paca1.md](../dac/paca1.md) |
 | Controle do raciocínio durante o decode | não vale | economia de 3,1% além do orçamento fixo, toda numa tarefa que falha sempre | [dac/decode1.md](../dac/decode1.md) |
 | Rascunho da gramática (jump-forward das tags XML) | correto, ganho pequeno | saída idêntica; −7% no decode, −5% de ponta a ponta; somado ao prefixo não melhora | [rt1-eval.md](rt1-eval.md) |
+| Especulação com a cabeça MTP do Qwen3.5 (pipeline + escalonador por custo) | passou no DEV 2, não no TEST 2 | o decode por token ficou 14% mais rápido, mas a saída não é idêntica à sem MTP: as trajetórias divergem e a MTP gerou 8,5% mais tokens. No TEST, metade dos passos rodou com o aparelho quente (`fair`) | [test-mtp2.md](test-mtp2.md), [PLAN-sota.md](PLAN-sota.md#test-2-2026-11-14-test-mtp2md-decisão-não-passou) |
+| Especulação exata (opção A): forçar a saída idêntica à sem MTP | encerrada | refazer os tokens de margem pequena e conferir token a token não devolveram a identidade (7/12 e 8/12); a deriva vem das contas em lote, e resolver levaria semanas | [PLAN-sota.md](PLAN-sota.md#opção-a-especulação-exata-2026-11-15-encerrada) |
 | LoRA de SFT agêntico (Qwen3.5, MiniCPM5) | piora o acerto no BFCL-MT | Qwen 5 → 2/12, MiniCPM5 5 → 3/12 no DEV. A conversão do LoRA está certa e o 4 bits não explica a queda (verificação abaixo). O treino ensina a chamar a função óbvia direto e enfraquece o planejamento em várias etapas que essas tarefas com estado exigem. Não prova que o SFT é ruim em geral | [sft-*.md](.), [results/sft-check/](../../results/sft-check/) |
 
 **Verificação do LoRA:** ela compara três coisas:
@@ -189,4 +194,6 @@ O progresso aparece na aba **Ao vivo** do app: rodada, tarefa, condição, esper
 | Frio × quente do TEST | [test-cold-warm.txt](test-cold-warm.txt) |
 | Resultados brutos (trace por passo, saídas do BFCL, scores) | `results/bfcl-mt/dac/<rodada>/` |
 | Microbenchmarks e prompts DEV usados neles | `results/runtime/` |
-| Logs das cadeias | `results/runtime/logs/` |
+| Logs das cadeias (não versionados) | `results/runtime/logs/` |
+| Especulação MTP: plano, testes, protocolos e decisões | [PLAN-sota.md](PLAN-sota.md), `PROTOCOL-mtp*.md`, `PROTOCOL-TEST-mtp*.md`, `mtp-dev*.md`, `test-mtp2*` |
+| QLoRA × LoRA (xLAM-2) | [qlora-xlam2.md](qlora-xlam2.md), `PROTOCOL-qlora.md`, `qlora-x{b,l,q}.*`, `figures/qlora-*` |
