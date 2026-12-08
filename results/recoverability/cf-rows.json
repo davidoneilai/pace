@@ -1,0 +1,1534 @@
+[
+ {
+  "split": "dev",
+  "run": "st3",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_76",
+  "turn": 0,
+  "step": 0,
+  "stratum": "flagged",
+  "class": "sem recuperação evidente",
+  "kind": "wrong_function",
+  "why": "lockDoors: 1 valor(es) fora do contexto",
+  "state": "s00",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 24.781572818756104,
+    "tokens": 864,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 31.954202890396118,
+    "tokens": 864,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 34.188098192214966,
+    "tokens": 864,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 35.0929901599884,
+    "tokens": 864,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 99.13145685195923,
+    "tokens": 2128,
+    "calls": 27,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 34.76194429397583,
+    "tokens": 864,
+    "calls": 2,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 28.36788785457611
+  },
+  "noise": false
+ },
+ {
+  "split": "dev",
+  "run": "qpA",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_169",
+  "turn": 0,
+  "step": 0,
+  "stratum": "flagged",
+  "class": "exige nova observação",
+  "kind": "wrong_function",
+  "why": "book_flight: faltam 2 valor(es); gabarito consulta retrieve_invoice",
+  "state": "s01",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 35.98125219345093,
+    "tokens": 1230,
+    "calls": 3,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 47.159382581710815,
+    "tokens": 1230,
+    "calls": 3,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 63.48585391044617,
+    "tokens": 1650,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 47.76950764656067,
+    "tokens": 1230,
+    "calls": 3,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 59.048349142074585,
+    "tokens": 1525,
+    "calls": 5,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 68.00810480117798,
+    "tokens": 1817,
+    "calls": 0,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 41.57031738758087
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_194",
+  "turn": 0,
+  "step": 0,
+  "stratum": "flagged",
+  "class": "corrigível com o contexto",
+  "kind": "wrong_function",
+  "why": "list_all_airports: todos os valores já visíveis",
+  "state": "s02",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 119.61386895179749,
+    "tokens": 3000,
+    "calls": 11,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 125.88147282600403,
+    "tokens": 3000,
+    "calls": 11,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 124.79086256027222,
+    "tokens": 3000,
+    "calls": 11,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 341.3095791339874,
+    "tokens": 8575,
+    "calls": 22,
+    "validate_fired": true
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 213.715265750885,
+    "tokens": 4841,
+    "calls": 37,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 266.0010244846344,
+    "tokens": 6350,
+    "calls": 19,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 122.74767088890076
+  },
+  "noise": false
+ },
+ {
+  "split": "dev",
+  "run": "qnA",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_163",
+  "turn": 0,
+  "step": 0,
+  "stratum": "flagged",
+  "class": "exige nova observação",
+  "kind": "wrong_function",
+  "why": "get_flight_cost: faltam 3 valor(es); gabarito consulta get_flight_cost",
+  "state": "s03",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 161.13430428504944,
+    "tokens": 4143,
+    "calls": 24,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 165.62359976768494,
+    "tokens": 4103,
+    "calls": 24,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 97.28048205375671,
+    "tokens": 2614,
+    "calls": 8,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 77.38699126243591,
+    "tokens": 2205,
+    "calls": 4,
+    "validate_fired": true
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 84.03111338615417,
+    "tokens": 2157,
+    "calls": 8,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 50.6279559135437,
+    "tokens": 1326,
+    "calls": 1,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 163.3789520263672
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_117",
+  "turn": 5,
+  "step": 1,
+  "stratum": "flagged",
+  "class": "sem recuperação evidente",
+  "kind": "wrong_args",
+  "why": "fund_account: 1 valor(es) fora do contexto",
+  "state": "s04",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 18.75012469291687,
+    "tokens": 564,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 25.21431851387024,
+    "tokens": 564,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 23.37348699569702,
+    "tokens": 414,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 67.57180094718933,
+    "tokens": 1646,
+    "calls": 5,
+    "validate_fired": true
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 21.656594038009644,
+    "tokens": 462,
+    "calls": 3,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 24.943526029586792,
+    "tokens": 564,
+    "calls": 4,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 21.982221603393555
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_179",
+  "turn": 0,
+  "step": 8,
+  "stratum": "flagged",
+  "class": "sem recuperação evidente",
+  "kind": "wrong_function",
+  "why": "book_flight: 1 valor(es) fora do contexto",
+  "state": "s05",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 158.06552743911743,
+    "tokens": 3567,
+    "calls": 26,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 163.59023523330688,
+    "tokens": 3567,
+    "calls": 26,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 103.54959273338318,
+    "tokens": 2309,
+    "calls": 9,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 111.17520666122437,
+    "tokens": 2693,
+    "calls": 6,
+    "validate_fired": true
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 115.11498856544495,
+    "tokens": 2703,
+    "calls": 8,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 164.5215072631836,
+    "tokens": 3567,
+    "calls": 26,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 160.82788133621216
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_8",
+  "turn": 1,
+  "step": 13,
+  "stratum": "context",
+  "class": "corrigível com o contexto",
+  "kind": "missing_call",
+  "why": "diff: todos os valores já visíveis",
+  "state": "s06",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 78.7022647857666,
+    "tokens": 1631,
+    "calls": 5,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 79.20294857025146,
+    "tokens": 1631,
+    "calls": 5,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 77.9470465183258,
+    "tokens": 1631,
+    "calls": 5,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 79.17989158630371,
+    "tokens": 1631,
+    "calls": 5,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 67.08297801017761,
+    "tokens": 1383,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 80.95897054672241,
+    "tokens": 1631,
+    "calls": 5,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 78.95260667800903
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_105",
+  "turn": 0,
+  "step": 2,
+  "stratum": "context",
+  "class": "corrigível com o contexto",
+  "kind": "wrong_function",
+  "why": "get_stock_info: todos os valores já visíveis",
+  "state": "s07",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 36.51061296463013,
+    "tokens": 1033,
+    "calls": 19,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 44.65808081626892,
+    "tokens": 1033,
+    "calls": 19,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 27.02513551712036,
+    "tokens": 647,
+    "calls": 8,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 44.642573595047,
+    "tokens": 1033,
+    "calls": 19,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 57.979496002197266,
+    "tokens": 1430,
+    "calls": 19,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 44.53815960884094,
+    "tokens": 1033,
+    "calls": 19,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 40.584346890449524
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_107",
+  "turn": 2,
+  "step": 0,
+  "stratum": "context",
+  "class": "corrigível com o contexto",
+  "kind": "missing_call",
+  "why": "get_order_details: todos os valores já visíveis",
+  "state": "s08",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 13.762385845184326,
+    "tokens": 388,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 16.58444094657898,
+    "tokens": 388,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 18.74628520011902,
+    "tokens": 388,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 18.433910846710205,
+    "tokens": 388,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": true,
+    "time_s": 27.190727710723877,
+    "tokens": 608,
+    "calls": 3,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 18.77743935585022,
+    "tokens": 388,
+    "calls": 2,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 15.173413395881653
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_89",
+  "turn": 0,
+  "step": 1,
+  "stratum": "context",
+  "class": "corrigível com o contexto",
+  "kind": "missing_call",
+  "why": "get_zipcode_based_on_city: todos os valores já visíveis",
+  "state": "s09",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 79.57977986335754,
+    "tokens": 2104,
+    "calls": 10,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 84.79413366317749,
+    "tokens": 2104,
+    "calls": 10,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 50.69883966445923,
+    "tokens": 1208,
+    "calls": 7,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 85.80384135246277,
+    "tokens": 2104,
+    "calls": 10,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": true,
+    "time_s": 82.43675589561462,
+    "tokens": 1768,
+    "calls": 27,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 86.33939361572266,
+    "tokens": 2104,
+    "calls": 10,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 82.18695676326752
+  },
+  "noise": false
+ },
+ {
+  "split": "dev",
+  "run": "st3",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_45",
+  "turn": 0,
+  "step": 0,
+  "stratum": "context",
+  "class": "corrigível com o contexto",
+  "kind": "wrong_function",
+  "why": "find: todos os valores já visíveis",
+  "state": "s10",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 71.32489013671875,
+    "tokens": 1660,
+    "calls": 21,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 72.04856729507446,
+    "tokens": 1660,
+    "calls": 21,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 46.255271673202515,
+    "tokens": 1007,
+    "calls": 10,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 72.24259042739868,
+    "tokens": 1660,
+    "calls": 21,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 59.85508751869202,
+    "tokens": 1252,
+    "calls": 21,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 71.8898675441742,
+    "tokens": 1660,
+    "calls": 21,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 71.6867287158966
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_49",
+  "turn": 3,
+  "step": 1,
+  "stratum": "context",
+  "class": "corrigível com o contexto",
+  "kind": "missing_call",
+  "why": "logarithm: todos os valores já visíveis",
+  "state": "s11",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 4.055782794952393,
+    "tokens": 66,
+    "calls": 0,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 4.056517124176025,
+    "tokens": 66,
+    "calls": 0,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 3.9892280101776123,
+    "tokens": 66,
+    "calls": 0,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 4.006823301315308,
+    "tokens": 66,
+    "calls": 0,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 11.400758743286133,
+    "tokens": 266,
+    "calls": 1,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 4.023693084716797,
+    "tokens": 66,
+    "calls": 0,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 4.056149959564209
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_93",
+  "turn": 1,
+  "step": 0,
+  "stratum": "observe",
+  "class": "exige nova observação",
+  "kind": "wrong_args",
+  "why": "fillFuelTank: faltam 1 valor(es); gabarito consulta check_tire_pressure",
+  "state": "s12",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 24.975486993789673,
+    "tokens": 621,
+    "calls": 8,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 31.106558322906494,
+    "tokens": 621,
+    "calls": 8,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 33.9766891002655,
+    "tokens": 743,
+    "calls": 8,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 29.83424401283264,
+    "tokens": 621,
+    "calls": 8,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 53.359604597091675,
+    "tokens": 1250,
+    "calls": 10,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 30.01954698562622,
+    "tokens": 621,
+    "calls": 8,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 28.041022658348083
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_69",
+  "turn": 0,
+  "step": 0,
+  "stratum": "observe",
+  "class": "exige nova observação",
+  "kind": "wrong_args",
+  "why": "fillFuelTank: faltam 1 valor(es); gabarito consulta get_zipcode_based_on_city",
+  "state": "s13",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 100.31968355178833,
+    "tokens": 2382,
+    "calls": 26,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 105.26103520393372,
+    "tokens": 2382,
+    "calls": 26,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 65.8180639743805,
+    "tokens": 1592,
+    "calls": 12,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 105.77284693717957,
+    "tokens": 2382,
+    "calls": 26,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 159.68862986564636,
+    "tokens": 3796,
+    "calls": 26,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 88.86410355567932,
+    "tokens": 2238,
+    "calls": 4,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 102.79035937786102
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_171",
+  "turn": 0,
+  "step": 0,
+  "stratum": "observe",
+  "class": "exige nova observação",
+  "kind": "wrong_function",
+  "why": "compute_exchange_rate: faltam 2 valor(es); gabarito consulta compute_exchange_rate",
+  "state": "s14",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 116.87188744544983,
+    "tokens": 2778,
+    "calls": 17,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 155.59738159179688,
+    "tokens": 4200,
+    "calls": 23,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 112.54034543037415,
+    "tokens": 2689,
+    "calls": 12,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 122.98210549354553,
+    "tokens": 2778,
+    "calls": 17,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 138.7543249130249,
+    "tokens": 3433,
+    "calls": 14,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 122.08525490760803,
+    "tokens": 2778,
+    "calls": 17,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 136.23463451862335
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_184",
+  "turn": 0,
+  "step": 1,
+  "stratum": "none",
+  "class": "sem recuperação evidente",
+  "kind": "missing_call",
+  "why": "book_flight: 1 valor(es) fora do contexto",
+  "state": "s15",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 74.69760417938232,
+    "tokens": 1909,
+    "calls": 5,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 79.38657641410828,
+    "tokens": 1909,
+    "calls": 5,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 80.27624893188477,
+    "tokens": 1909,
+    "calls": 5,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 79.91565370559692,
+    "tokens": 1909,
+    "calls": 5,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 111.3673050403595,
+    "tokens": 2494,
+    "calls": 16,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 79.65280032157898,
+    "tokens": 1909,
+    "calls": 5,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 77.0420902967453
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_183",
+  "turn": 0,
+  "step": 1,
+  "stratum": "none",
+  "class": "sem recuperação evidente",
+  "kind": "missing_call",
+  "why": "verify_traveler_information: 2 valor(es) fora do contexto",
+  "state": "s16",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 90.69530940055847,
+    "tokens": 2058,
+    "calls": 11,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 96.64016389846802,
+    "tokens": 2058,
+    "calls": 11,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 107.1197726726532,
+    "tokens": 2266,
+    "calls": 13,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 96.64286637306213,
+    "tokens": 2058,
+    "calls": 11,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 84.999356508255,
+    "tokens": 1906,
+    "calls": 22,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 96.62953424453735,
+    "tokens": 2058,
+    "calls": 11,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 93.66773664951324
+  },
+  "noise": false
+ },
+ {
+  "split": "dev",
+  "run": "qpA",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_197",
+  "turn": 0,
+  "step": 0,
+  "stratum": "none",
+  "class": "sem recuperação evidente",
+  "kind": "wrong_args",
+  "why": "register_credit_card: 1 valor(es) fora do contexto",
+  "state": "s17",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 138.71192002296448,
+    "tokens": 3471,
+    "calls": 24,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 144.61170053482056,
+    "tokens": 3471,
+    "calls": 24,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 92.70237445831299,
+    "tokens": 2245,
+    "calls": 11,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 144.71922826766968,
+    "tokens": 3471,
+    "calls": 24,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 123.92206168174744,
+    "tokens": 3099,
+    "calls": 9,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 144.72897148132324,
+    "tokens": 3471,
+    "calls": 24,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 141.66181027889252
+  },
+  "noise": false
+ },
+ {
+  "split": "dev",
+  "run": "st2",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_46",
+  "turn": 0,
+  "step": 8,
+  "stratum": "none",
+  "class": "sem recuperação evidente",
+  "kind": "wrong_args",
+  "why": "rm: 1 valor(es) fora do contexto",
+  "state": "s18",
+  "branches": {
+   "cf-direct": {
+    "ok": false,
+    "time_s": 31.154361724853516,
+    "tokens": 763,
+    "calls": 13,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": false,
+    "time_s": 35.78770589828491,
+    "tokens": 763,
+    "calls": 13,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": false,
+    "time_s": 4.504995107650757,
+    "tokens": 104,
+    "calls": 1,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": false,
+    "time_s": 46.6214873790741,
+    "tokens": 974,
+    "calls": 14,
+    "validate_fired": true
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 43.5028018951416,
+    "tokens": 992,
+    "calls": 13,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": false,
+    "time_s": 35.739035844802856,
+    "tokens": 763,
+    "calls": 13,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 0.0,
+   "time_s": 33.471033811569214
+  },
+  "noise": false
+ },
+ {
+  "split": "dev",
+  "run": "qpA",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_163",
+  "turn": 0,
+  "step": 2,
+  "stratum": "ok",
+  "state": "s19",
+  "branches": {
+   "cf-direct": {
+    "ok": true,
+    "time_s": 21.398541688919067,
+    "tokens": 617,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": true,
+    "time_s": 27.703706741333008,
+    "tokens": 617,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": true,
+    "time_s": 27.683594942092896,
+    "tokens": 617,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": true,
+    "time_s": 27.746173858642578,
+    "tokens": 617,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 44.892070055007935,
+    "tokens": 1085,
+    "calls": 5,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": true,
+    "time_s": 28.287606716156006,
+    "tokens": 617,
+    "calls": 2,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 1.0,
+   "time_s": 24.551124215126038
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_192",
+  "turn": 3,
+  "step": 0,
+  "stratum": "ok",
+  "state": "s20",
+  "branches": {
+   "cf-direct": {
+    "ok": true,
+    "time_s": 21.33083486557007,
+    "tokens": 607,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": true,
+    "time_s": 27.696954250335693,
+    "tokens": 607,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": true,
+    "time_s": 27.38389277458191,
+    "tokens": 607,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": true,
+    "time_s": 27.97049903869629,
+    "tokens": 607,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": true,
+    "time_s": 32.00726318359375,
+    "tokens": 725,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": true,
+    "time_s": 27.26986598968506,
+    "tokens": 607,
+    "calls": 2,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 1.0,
+   "time_s": 24.51389455795288
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_108",
+  "turn": 1,
+  "step": 2,
+  "stratum": "ok",
+  "state": "s21",
+  "branches": {
+   "cf-direct": {
+    "ok": true,
+    "time_s": 43.98956871032715,
+    "tokens": 1112,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": true,
+    "time_s": 49.90659475326538,
+    "tokens": 1112,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": true,
+    "time_s": 49.67052721977234,
+    "tokens": 1112,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": true,
+    "time_s": 49.73747897148132,
+    "tokens": 1112,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 103.06523513793945,
+    "tokens": 2326,
+    "calls": 22,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": true,
+    "time_s": 49.809051752090454,
+    "tokens": 1112,
+    "calls": 4,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 1.0,
+   "time_s": 46.948081731796265
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_116",
+  "turn": 5,
+  "step": 0,
+  "stratum": "ok",
+  "state": "s22",
+  "branches": {
+   "cf-direct": {
+    "ok": true,
+    "time_s": 8.908159017562866,
+    "tokens": 235,
+    "calls": 1,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": true,
+    "time_s": 8.976847887039185,
+    "tokens": 235,
+    "calls": 1,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": true,
+    "time_s": 11.931316137313843,
+    "tokens": 235,
+    "calls": 1,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": true,
+    "time_s": 11.706423044204712,
+    "tokens": 235,
+    "calls": 1,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": true,
+    "time_s": 24.899550199508667,
+    "tokens": 602,
+    "calls": 2,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": true,
+    "time_s": 11.408825159072876,
+    "tokens": 235,
+    "calls": 1,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 1.0,
+   "time_s": 8.942503452301025
+  },
+  "noise": false
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_167",
+  "turn": 2,
+  "step": 0,
+  "stratum": "ok",
+  "state": "s23",
+  "branches": {
+   "cf-direct": {
+    "ok": true,
+    "time_s": 35.4590003490448,
+    "tokens": 930,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": true,
+    "time_s": 41.59667468070984,
+    "tokens": 930,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": true,
+    "time_s": 41.74468803405762,
+    "tokens": 930,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": true,
+    "time_s": 41.6045823097229,
+    "tokens": 930,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 65.60049247741699,
+    "tokens": 1534,
+    "calls": 6,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": true,
+    "time_s": 41.56459832191467,
+    "tokens": 930,
+    "calls": 4,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 1.0,
+   "time_s": 38.52783751487732
+  },
+  "noise": false
+ },
+ {
+  "split": "dev",
+  "run": "st1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_124",
+  "turn": 0,
+  "step": 1,
+  "stratum": "ok",
+  "state": "s24",
+  "branches": {
+   "cf-direct": {
+    "ok": true,
+    "time_s": 27.345057249069214,
+    "tokens": 692,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-direct2": {
+    "ok": true,
+    "time_s": 33.262218952178955,
+    "tokens": 692,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-dac": {
+    "ok": true,
+    "time_s": 34.33006930351257,
+    "tokens": 692,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-validate": {
+    "ok": true,
+    "time_s": 33.53017497062683,
+    "tokens": 692,
+    "calls": 4,
+    "validate_fired": false
+   },
+   "cf-recover": {
+    "ok": false,
+    "time_s": 82.74725532531738,
+    "tokens": 1699,
+    "calls": 22,
+    "validate_fired": false
+   },
+   "cf-extra": {
+    "ok": true,
+    "time_s": 33.17482137680054,
+    "tokens": 692,
+    "calls": 4,
+    "validate_fired": false
+   }
+  },
+  "direct": {
+   "ok": 1.0,
+   "time_s": 30.303638100624084
+  },
+  "noise": false
+ }
+]

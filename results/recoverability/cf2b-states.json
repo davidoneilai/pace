@@ -1,0 +1,142 @@
+[
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_153",
+  "turn": 0,
+  "step": 11,
+  "stratum": "ok_text",
+  "state": "b00"
+ },
+ {
+  "split": "dev",
+  "run": "st2",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_182",
+  "turn": 0,
+  "step": 2,
+  "stratum": "ok_text",
+  "state": "b01"
+ },
+ {
+  "split": "dev",
+  "run": "st1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_163",
+  "turn": 1,
+  "step": 1,
+  "stratum": "ok_text",
+  "state": "b02"
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_51",
+  "turn": 2,
+  "step": 2,
+  "stratum": "ok_text",
+  "state": "b03"
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_27",
+  "turn": 2,
+  "step": 1,
+  "stratum": "ok_text",
+  "state": "b04"
+ },
+ {
+  "split": "dev",
+  "run": "st2",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_157",
+  "turn": 2,
+  "step": 1,
+  "stratum": "ok_text",
+  "state": "b05"
+ },
+ {
+  "split": "dev",
+  "run": "rt1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_124",
+  "turn": 2,
+  "step": 1,
+  "stratum": "ok_text",
+  "state": "b06"
+ },
+ {
+  "split": "dev",
+  "run": "st2",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_91",
+  "turn": 1,
+  "step": 1,
+  "stratum": "ok_text",
+  "state": "b07"
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_192",
+  "turn": 1,
+  "step": 1,
+  "stratum": "ok_text",
+  "state": "b08"
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_167",
+  "turn": 3,
+  "step": 2,
+  "stratum": "ok_text",
+  "state": "b09"
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_152",
+  "turn": 0,
+  "step": 2,
+  "stratum": "fail_text",
+  "state": "b10"
+ },
+ {
+  "split": "dev",
+  "run": "st2",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_11",
+  "turn": 1,
+  "step": 0,
+  "stratum": "fail_text",
+  "state": "b11"
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_2",
+  "turn": 0,
+  "step": 2,
+  "stratum": "fail_text",
+  "state": "b12"
+ },
+ {
+  "split": "dev_r",
+  "run": "rv1",
+  "cond": "rt-base-kv",
+  "id": "multi_turn_base_180",
+  "turn": 1,
+  "step": 1,
+  "stratum": "fail_text",
+  "state": "b13"
+ }
+]
