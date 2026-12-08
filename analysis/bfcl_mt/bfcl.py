@@ -59,6 +59,19 @@ CONDITIONS = {
     "nt-dacs-persist-kv": (DACHandler, "dac:kv", {"repeat_guard": True, "persist_prefix": True}),
 }
 
+# Estudo de recuperabilidade (analysis/recoverability/replay.py): ramos contrafactuais a partir de um estado gravado
+# (`CF_SPEC`), todos sobre guardas + prefixo persistente. `cf-direct2` repete o `cf-direct` (ruído de trajetória).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "recoverability"))
+from replay import ReplayDACHandler, ReplayHandler  # noqa: E402
+
+for cond, intervention, base, suffix in [
+    ("cf-direct", "direct", ReplayHandler, "direct:kv"), ("cf-direct2", "direct", ReplayHandler, "direct:kv"),
+    ("cf-dac", "dac", ReplayDACHandler, "dac:kv"), ("cf-validate", "validate", ReplayHandler, "direct:kv"),
+    ("cf-recover", "recover", ReplayHandler, "direct:kv"), ("cf-extra", "extra", ReplayHandler, "direct:kv"),
+]:
+    CONDITIONS[cond] = (type(cond, (base,), {"intervention": intervention}), suffix,
+                        {**GUARDS, "persist_prefix": True})
+
 for slm in ["qwen35", "minicpm5", "lfm25", "gemma4"]:
     for strategy in ["direct", "nothink", "budget_64", "plan_act"]:
         if slm == "lfm25" and strategy == "nothink":
@@ -74,7 +87,11 @@ for slm in ["qwen35", "minicpm5", "lfm25", "gemma4"]:
         url="", org="local", license="", model_handler=AdaptiveHandler,
         input_price=None, output_price=None, is_fc_model=True, underscore_to_dot=True)
 AdaptiveHandler.log_path = ROOT / "controller-log.jsonl"
-for slm in ["qwen35", "minicpm5", "lfm25", "gemma4", "lfm3", "qwen35_sft", "minicpm5_sft"]:
+for slm in ["qwen35", "minicpm5", "lfm25", "gemma4", "lfm3", "qwen35_sft", "minicpm5_sft",
+            "xlam2", "xlam2_sft", "xlam2_qsft",
+            # destilação multi-turno (reports/distill/): destilado e base com o template do adaptador
+            "qwen35_dist", "minicpm5_dist", "gemma4_dist", "lfm3_dist", "minicpm5_tpl", "gemma4_tpl", "lfm3_tpl",
+            "qwen35_distb", "minicpm5_distb", "gemma4_distb", "lfm3_distb", "lfm3_distt", "lfm3_tplt"]:
     for cond, (base, suffix, extra) in CONDITIONS.items():
         handler = type(f"{cond}-{slm}", (base,), {
             "condition": cond, "extra_body": extra, "trace_path": ROOT / "trace.jsonl",

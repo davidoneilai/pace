@@ -26,6 +26,14 @@ from controller import BEST_FIXED, _calls, _get, is_error
 DAC_FIXED = {**BEST_FIXED, "qwen35_sft": BEST_FIXED["qwen35"], "minicpm5_sft": BEST_FIXED["minicpm5"]}
 # LFM3: a estratégia sai da 1ª rodada do DEV no build novo (PROTOCOL-lfm3.md); a cadeia exporta `DAC_FIXED_LFM3`.
 DAC_FIXED["lfm3"] = os.environ.get("DAC_FIXED_LFM3", "direct")
+# Destilação multi-turno (reports/distill/PROTOCOL-devr.md): destilados e bases com o template do adaptador herdam a
+# estratégia da família. Exceção: os LFM3 destilados foram treinados sem raciocínio, então o LFM3 dessa comparação
+# (base com template e destilados) roda em nothink; o `lfm3` base segue com raciocínio, o modo adotado no DEV.
+DAC_FIXED |= {f"{family}_{variant}": DAC_FIXED[family] for family in ("qwen35", "minicpm5", "gemma4")
+              for variant in ("dist", "distb", "tpl")}
+DAC_FIXED |= {f"lfm3_{variant}": "nothink" for variant in ("dist", "distb", "tpl")}
+# LFM3 com raciocínio (2026-11-27): destilado treinado com raciocínio e a base com o mesmo template, no modo do `lfm3`.
+DAC_FIXED |= {"lfm3_distt": DAC_FIXED["lfm3"], "lfm3_tplt": DAC_FIXED["lfm3"]}
 
 ERROR_DETECT = 2
 STEP_TIMEOUT = 240

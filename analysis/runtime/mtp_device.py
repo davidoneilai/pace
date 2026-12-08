@@ -5,7 +5,7 @@
 
 Condições: `0` = sem MTP; `2`, `3`… = `mtp_block` (iterador da biblioteca: 1, 2… rascunhos); `full` / `subset` =
 `mtp_pipe` (iterador próprio em pipeline, vocabulário inteiro ou reduzido), com `+N` opcional para `mtp_top` e
-`@N` para `mtp_context` e `~P` para `mtp_gate` (ex.: `subset+4096@256~0.6`).
+`@N` para `mtp_context`, `~P` para `mtp_gate` e `!E` para `mtp_exact` (ex.: `subset+16384~0.9!0.25`).
 Para cada passo e cada condição, roda a mesma requisição com as
 opções da pilha (`think_budget` 512, `repeat_guard`, prefixo persistente), com o mesmo estado de partida: KV em
 memória apagados e o prefixo vindo do disco. Ordem das condições alternada entre passos; espera térmica antes de
@@ -26,11 +26,13 @@ def options(condition):
         return {}
     if condition.isdigit():
         return {"mtp_block": int(condition)}
+    condition, _, margin = condition.partition("!")
     condition, _, gate = condition.partition("~")
     condition, _, context = condition.partition("@")
     pipe, _, top = condition.partition("+")
     return {"mtp_pipe": pipe, **({"mtp_context": int(context)} if context else {}),
-            **({"mtp_top": int(top)} if top else {}), **({"mtp_gate": float(gate)} if gate else {})}
+            **({"mtp_top": int(top)} if top else {}), **({"mtp_gate": float(gate)} if gate else {}),
+            **({"mtp_exact": float(margin)} if margin else {})}
 
 
 def main():
@@ -60,7 +62,7 @@ def main():
                        "mtp_proposed": d.get("mtp_proposed"), "mtp_accepted": d.get("mtp_accepted"),
                        "mtp_wasted_rounds": d.get("mtp_wasted_rounds"), "mtp_replays": d.get("mtp_replays"),
                        "mtp_wait_ms": d.get("mtp_wait_ms"), "mtp_prefill_ms": d.get("mtp_prefill_ms"),
-                       "mtp_synced": d.get("mtp_synced"), "mtp_proposed_by_conf": d.get("mtp_proposed_by_conf"),
+                       "mtp_synced": d.get("mtp_synced"), "mtp_exact_fallbacks": d.get("mtp_exact_fallbacks"), "mtp_proposed_by_conf": d.get("mtp_proposed_by_conf"),
                        "mtp_accepted_by_conf": d.get("mtp_accepted_by_conf"),
                        "prefix_source": d.get("prefix_source"), "forced_close": d.get("forced_close"),
                        "thermal_after": d.get("thermal_after"), "raw": d.get("raw_text"),
